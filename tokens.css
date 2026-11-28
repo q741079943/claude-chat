@@ -1,0 +1,172 @@
+/* ============================================================================
+   UI 设计令牌（ui-design skill）
+   颜色、圆角、阴影、字体取自 EasyUI 源码 src/styles/tokens.css；
+   弹簧缓动由 EasyUI src/lib/motion-tokens.ts 的弹簧参数数值模拟换算成 CSS linear()。
+   用法：整段复制到新界面，之后只用这些变量。
+   主题：默认跟随系统；<html data-theme="dark|light"> 可强制。
+   ============================================================================ */
+
+:root {
+  /* ---- 表面（浅色） ---- */
+  --bg:             #FAFAFA;
+  --surface:        #FFFFFF;
+  --surface-hover:  #F4F4F5;
+  --surface-raised: #F1F1F2;
+  --glass:          rgba(255, 255, 255, 0.72);   /* 毛玻璃底色 */
+  --glass-highlight: rgba(255, 255, 255, 0.9);   /* 毛玻璃顶部 1px 高光 */
+
+  /* ---- 边框 ---- */
+  --border:        #E4E4E7;
+  --border-hover:  #D4D4D8;
+  --border-subtle: #EDEDEF;
+
+  /* ---- 文字（四级） ---- */
+  --text-primary:   #0A0A0A;
+  --text-secondary: #52525B;
+  --text-muted:     #71717A;   /* 4.6:1，可用于占位文字、时间戳 */
+  --text-subtle:    #A1A1AA;   /* 2.6:1，只用于装饰、分隔、禁用态，不能放需要阅读的文字 */
+
+  /* ---- 强调色：只用于主操作 / 选中 / 焦点 ----
+     EasyUI 本身是单色系（强调色 = 主文字色）；这位用户偏好暖橙，按项目二选一。
+     深色模式下暖橙较亮，按钮文字改用深色 --accent-text（7.2:1）。 */
+  --accent:        #B4532F;   /* 白字 5.0:1、作为文字色在 --bg 上 4.8:1（均已用 contrast.py 验证） */
+  --accent-text:   #FFFFFF;
+  --accent-subtle: rgba(180, 83, 47, 0.10);
+  --focus-ring:    rgba(56, 189, 248, 0.5);       /* EasyUI 焦点环：sky-400 50% */
+  --danger:  #E5484D;
+  --success: #30A46C;
+  --warning: #F5A524;
+
+  /* ---- 圆角 ---- */
+  --radius-sm: 6px;    /* 标签、小按钮、标签页指示块 */
+  --radius-md: 10px;   /* 输入框、按钮、图标盒 */
+  --radius-lg: 14px;   /* 卡片、手风琴、通知 */
+  --radius-xl: 20px;   /* 弹窗、Dock、大面板 */
+  --radius-full: 9999px;
+
+  /* ---- 阴影 ---- */
+  --shadow-subtle:   0 1px 2px 0 rgba(15, 15, 20, 0.06), 0 0 0 1px rgba(15, 15, 20, 0.04);
+  --shadow-elevated: 0 10px 25px -8px rgba(15, 15, 20, 0.12), 0 0 0 1px rgba(15, 15, 20, 0.05);
+  --shadow-overlay:  0 24px 60px -12px rgba(15, 15, 20, 0.25), 0 0 0 1px rgba(15, 15, 20, 0.05);
+  --shadow-glow:     0 0 15px -3px rgba(15, 15, 20, 0.08);
+
+  /* ---- 字体 ---- */
+  --font-sans: "Geist", "Inter", -apple-system, "Segoe UI Variable", "Segoe UI",
+               "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  --tracking-heading: -0.035em;
+  --tracking-snug:    -0.02em;
+  --tracking-body:    -0.011em;
+  --fs-10: 10px; --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
+  --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-30: 30px; --fs-36: 36px;
+
+  /* ---- 间距（4 的倍数） ---- */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-20: 80px;
+
+  /* ---- 动效：时长 ---- */
+  --dur-instant: 100ms;  /* 颜色 / 按下反馈 */
+  --dur-fast:    150ms;  /* 悬停、出场 */
+  --dur-base:    200ms;
+  --dur-soft:    320ms;  /* 透明度、遮罩 */
+  --dur-enter:   420ms;  /* 弹窗 / 浮层进场 */
+
+  /* ---- 动效：贝塞尔 ---- */
+  --ease-soft:     cubic-bezier(0.22, 1, 0.36, 1);   /* EasyUI easeSoft，Apple 强调型 */
+  --ease-fast:     cubic-bezier(0.2, 0, 0, 1);       /* EasyUI easeFast */
+  --ease-settle:   cubic-bezier(0.16, 1, 0.3, 1);    /* 落定弹窗 / 手风琴 / 对勾 */
+  --ease-draw:     cubic-bezier(0.65, 0, 0.35, 1);   /* SVG 描边绘制 */
+  --ease-reveal:   cubic-bezier(0.32, 0.72, 0, 1);   /* 骨架屏换成内容 */
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1); /* 明显回弹，慎用 */
+
+  /* ---- 动效：弹簧（CSS linear()，与 framer-motion 预设等效） ----
+     用法：transition: transform var(--spring-snappy-dur) var(--spring-snappy); */
+  --spring-snappy: linear(0, 0.133, 0.345, 0.538, 0.681, 0.785, 0.855, 0.903, 0.935, 0.957, 0.972, 0.981, 0.987, 0.992, 0.994, 0.996, 1);
+  --spring-snappy-dur: 360ms;
+  --spring-gentle: linear(0, 0.106, 0.296, 0.476, 0.625, 0.738, 0.819, 0.876, 0.915, 0.942, 0.961, 0.974, 0.982, 0.988, 0.992, 0.995, 1);
+  --spring-gentle-dur: 640ms;
+  --spring-smooth: linear(0, 0.113, 0.31, 0.495, 0.642, 0.751, 0.828, 0.883, 0.92, 0.946, 0.963, 0.975, 0.983, 0.988, 0.992, 0.995, 1);
+  --spring-smooth-dur: 600ms;
+  --spring-morph: linear(0, 0.114, 0.312, 0.496, 0.643, 0.751, 0.828, 0.882, 0.919, 0.945, 0.963, 0.975, 0.983, 0.988, 0.992, 0.995, 1);
+  --spring-morph-dur: 620ms;
+  --spring-responsive: linear(0, 0.099, 0.296, 0.504, 0.681, 0.814, 0.905, 0.961, 0.992, 1.008, 1.013, 1.014, 1.011, 1.008, 1.006, 1.004, 1);
+  --spring-responsive-dur: 380ms;
+}
+
+/* ---- 深色 ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111113; --surface: #1C1C1F; --surface-hover: #202023; --surface-raised: #18181A;
+    --glass: rgba(28, 28, 31, 0.62); --glass-highlight: rgba(255, 255, 255, 0.08);
+    --border: #29292C; --border-hover: #343438; --border-subtle: #18181A;
+    --text-primary: #F2F2F3; --text-secondary: #A1A1A6; --text-muted: #8A8A91; --text-subtle: #4D4D52;
+    --accent: #E08A6A; --accent-text: #1A0F0B; --accent-subtle: rgba(224, 138, 106, 0.12);
+    --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(242, 242, 243, 0.02);
+    --shadow-elevated: 0 10px 25px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(242, 242, 243, 0.04);
+    --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(242, 242, 243, 0.05);
+    --shadow-glow: 0 0 15px -3px rgba(242, 242, 243, 0.08);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111113; --surface: #1C1C1F; --surface-hover: #202023; --surface-raised: #18181A;
+  --glass: rgba(28, 28, 31, 0.62); --glass-highlight: rgba(255, 255, 255, 0.08);
+  --border: #29292C; --border-hover: #343438; --border-subtle: #18181A;
+  --text-primary: #F2F2F3; --text-secondary: #A1A1A6; --text-muted: #8A8A91; --text-subtle: #4D4D52;
+  --accent: #E08A6A; --accent-text: #1A0F0B; --accent-subtle: rgba(224, 138, 106, 0.12);
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(242, 242, 243, 0.02);
+  --shadow-elevated: 0 10px 25px -8px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(242, 242, 243, 0.04);
+  --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(242, 242, 243, 0.05);
+  --shadow-glow: 0 0 15px -3px rgba(242, 242, 243, 0.08);
+}
+
+/* ---- 基础 ---- */
+html { color-scheme: light dark; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 14px/1.6 var(--font-sans); letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+}
+:lang(zh) body, body:lang(zh) { letter-spacing: 0; }
+h1, h2, h3 { letter-spacing: var(--tracking-heading); line-height: 1.2; font-weight: 600; }
+
+/* 焦点：只给键盘焦点画环 */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* 细滚动条 */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+/* ---- 常用表面 ---- */
+.surface {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-subtle);
+  transition: border-color var(--dur-base) var(--ease-soft), background-color var(--dur-base) var(--ease-soft);
+}
+@media (hover: hover) { .surface.is-interactive:hover { border-color: var(--border-hover); } }
+
+.glass {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-elevated);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass { background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font: 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+
+/* 点阵背景（EasyUI .bg-grid-pattern） */
+.bg-dots {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text-primary) 6%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---- 减少动效 ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; scroll-behavior: auto !important;
+  }
+}

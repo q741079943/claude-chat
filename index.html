@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude 对话</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // 尽早应用主题，避免闪烁
+  try {
+    const p = JSON.parse(localStorage.getItem("chat_prefs_v2") || "{}");
+    const t = p.theme && p.theme !== "system" ? p.theme : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  } catch { document.documentElement.dataset.theme = "dark"; }
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- 侧边栏 -->
+  <aside class="sidebar" id="sidebar" aria-label="对话列表">
+    <div class="sb-top">
+      <div class="brand"><span class="brand-mark" data-icon="spark"></span><span>Claude 对话</span></div>
+      <button class="icon-btn hide-mobile" id="collapseSidebar" title="收起侧边栏 (Ctrl+B)" aria-label="收起侧边栏" data-icon="sidebar"></button>
+      <button class="icon-btn show-mobile" id="closeDrawer" aria-label="关闭" data-icon="x"></button>
+    </div>
+    <div class="sb-actions">
+      <button class="btn new-chat" id="newChat"><span data-icon="edit"></span>新对话<span class="kbd">Alt N</span></button>
+      <button class="search-trigger" id="openPalette"><span data-icon="search"></span>搜索对话和消息<span class="kbd">Ctrl K</span></button>
+    </div>
+    <div class="sb-scroll" id="sbScroll">
+      <div class="sb-section">
+        <div class="sb-heading">项目<button class="icon-btn" id="newProject" title="新建项目" aria-label="新建项目" data-icon="plus"></button></div>
+        <div id="projectList"></div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-heading" id="threadsHeading">对话</div>
+        <ul class="thread-list" id="threadList" role="listbox" aria-label="对话"></ul>
+      </div>
+      <button class="btn ghost archived-toggle" id="toggleArchived"></button>
+    </div>
+    <div class="usage" id="usage" aria-label="用量"></div>
+    <div class="sb-foot">
+      <div class="conn" id="conn"><span class="dot"></span><span>未连接</span></div>
+      <button class="icon-btn" id="themeBtn" title="切换主题" aria-label="切换主题" data-icon="moon"></button>
+      <button class="icon-btn" id="openSettings" title="设置" aria-label="设置" data-icon="settings"></button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- 主区域 -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <button class="icon-btn show-mobile" id="openDrawer" aria-label="打开对话列表" data-icon="menu"></button>
+      <button class="icon-btn hide-mobile" id="expandSidebar" title="展开侧边栏 (Ctrl+B)" aria-label="展开侧边栏" data-icon="sidebar" hidden></button>
+      <div class="title-wrap">
+        <button class="thread-title" id="threadTitle" title="点击重命名">新对话</button>
+        <div class="thread-sub" id="threadSub"></div>
+      </div>
+      <button class="icon-btn" id="exportBtn" title="导出为 Markdown" aria-label="导出为 Markdown" data-icon="share"></button>
+      <button class="icon-btn" id="activityBtn" title="仓库动态" aria-label="仓库动态" aria-pressed="false" data-icon="activity"></button>
+      <button class="icon-btn" id="threadMenuBtn" title="更多" aria-label="对话菜单" aria-haspopup="menu" data-icon="more"></button>
+    </header>
+
+    <div class="scroller" id="scroller">
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </div>
+    <button class="jump-bottom" id="jumpBottom"><span data-icon="down"></span>回到最新</button>
+
+    <div class="composer-wrap">
+      <div class="composer" id="composer">
+        <div class="quote-bar" id="quoteBar" hidden><div id="quoteText"></div><button class="icon-btn" id="quoteClear" aria-label="取消引用" data-icon="x"></button></div>
+        <div class="tray" id="tray"></div>
+        <label class="sr-only" for="input">消息</label>
+        <textarea id="input" rows="1" placeholder="给 Claude 发消息…   输入 / 使用快捷指令"></textarea>
+        <div class="composer-bar">
+          <button class="icon-btn" id="attachBtn" title="添加文件或图片" aria-label="添加文件或图片" data-icon="clip"></button>
+          <button class="icon-btn" id="micBtn" title="语音输入" aria-label="语音输入" aria-pressed="false" data-icon="mic"></button>
+          <button class="icon-btn" id="slashBtn" title="快捷指令" aria-label="快捷指令" data-icon="command"></button>
+          <span class="hint" id="composerHint">Enter 发送 · Shift + Enter 换行 · 可粘贴或拖入文件</span>
+          <button class="send-btn" id="sendBtn" aria-label="发送" disabled><span data-icon="up"></span></button>
+        </div>
+        <input type="file" id="fileInput" multiple hidden>
+      </div>
+      <div class="composer-foot" id="composerFoot">消息通过 GitHub PR 评论传递，Claude 通常在几十秒到一两分钟内回复</div>
+    </div>
+  </main>
+
+  <!-- 活动面板 -->
+  <aside class="activity" id="activity" hidden aria-label="仓库动态">
+    <div class="act-head"><h3>仓库动态</h3>
+      <button class="icon-btn" id="actRefresh" aria-label="刷新" data-icon="refresh"></button>
+      <button class="icon-btn" id="actClose" aria-label="关闭" data-icon="x"></button>
+    </div>
+    <div class="act-body" id="actBody"></div>
+  </aside>
+</div>
+
+<!-- 设置 -->
+<dialog class="modal" id="settingsDlg" aria-labelledby="settingsTitle">
+  <form method="dialog" class="modal-inner" id="settingsForm">
+    <div class="modal-head"><h3 id="settingsTitle">设置</h3><button type="button" class="icon-btn" data-close aria-label="关闭" data-icon="x"></button></div>
+    <div class="modal-body">
+      <div class="settings-group">
+        <h4>连接</h4>
+        <div class="field"><label for="sToken">GitHub Token</label>
+          <input class="input" id="sToken" type="password" autocomplete="off" placeholder="github_pat_…">
+          <span class="help">只保存在本机浏览器。权限：Issues、Pull requests、Contents 读写；仓库动态还需要 Actions 只读。</span></div>
+        <div class="row">
+          <div class="field"><label for="sRepo">仓库</label><input class="input" id="sRepo" placeholder="owner/repo"></div>
+          <div class="field" style="flex:0 0 96px"><label for="sPr">PR 编号</label><input class="input" id="sPr" type="number" min="1"></div>
+        </div>
+        <div class="field"><label for="sData">数据分支</label><input class="input" id="sData" placeholder="chat-data">
+          <span class="help">对话列表、项目和上传的文件存放在这个分支，不会弄乱代码分支。不存在时自动创建。</span></div>
+      </div>
+      <div class="settings-group">
+        <h4>外观与行为</h4>
+        <div class="field"><span class="field-label">主题</span>
+          <div class="seg" role="radiogroup" aria-label="主题" id="themeSeg">
+            <span class="seg-ind"></span>
+            <button type="button" role="radio" data-v="system">跟随系统</button>
+            <button type="button" role="radio" data-v="light">浅色</button>
+            <button type="button" role="radio" data-v="dark">深色</button>
+          </div></div>
+        <label class="switch-row"><div><b>新对话开独立的 Claude 会话</b><small>每个新对话由一个全新的 Claude 负责，上下文互不影响；关闭后所有对话都由主会话回复</small></div><span class="switch"><input type="checkbox" role="switch" id="sSolo"><span></span></span></label>
+        <label class="switch-row"><div><b>桌面通知</b><small>页面在后台时，Claude 回复会弹出系统通知</small></div><span class="switch"><input type="checkbox" role="switch" id="sNotify"><span></span></span></label>
+        <label class="switch-row"><div><b>提示音</b><small>收到回复时播放一声轻提示</small></div><span class="switch"><input type="checkbox" role="switch" id="sSound"><span></span></span></label>
+        <label class="switch-row"><div><b>Enter 发送</b><small>关闭后改为 Ctrl + Enter 发送</small></div><span class="switch"><input type="checkbox" role="switch" id="sEnter"><span></span></span></label>
+        <div class="field"><label for="sPoll">刷新间隔</label>
+          <select class="select input" id="sPoll"><option value="3000">3 秒</option><option value="5000">5 秒</option><option value="10000">10 秒</option><option value="30000">30 秒</option></select></div>
+      </div>
+      <div class="settings-group">
+        <h4>状态</h4>
+        <div class="stat-line"><span>GitHub API 剩余额度</span><b id="sRate">—</b></div>
+        <div class="stat-line"><span>已加载消息</span><b id="sCount">—</b></div>
+        <div class="stat-line"><span>PR 分支</span><b id="sHead">—</b></div>
+      </div>
+      <div class="settings-group">
+        <h4>消息协议（给 Claude 看的）</h4>
+        <div class="proto">每条消息开头有隐藏标记：&lt;!-- chat:{"t":"对话ID"} --&gt;
+独立对话各有自己的 PR，由主会话收到 spawn 请求后开新会话负责。
+Claude 回复时带上同样的标记，消息就会出现在对应对话里。
+详见仓库 chat/PROTOCOL.md</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="clearLocal">清除本机数据</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" data-close>取消</button>
+      <button type="submit" class="btn primary" id="saveSettings">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 通用输入框弹窗（重命名 / 新项目 / 编辑消息） -->
+<dialog class="modal" id="formDlg" aria-labelledby="formTitle">
+  <form method="dialog" class="modal-inner" id="formForm">
+    <div class="modal-head"><h3 id="formTitle"></h3><button type="button" class="icon-btn" data-close aria-label="关闭" data-icon="x"></button></div>
+    <div class="modal-body" id="formBody"></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>取消</button><button type="submit" class="btn primary" id="formOk">确定</button></div>
+  </form>
+</dialog>
+
+<!-- 确认弹窗 -->
+<dialog class="modal" id="confirmDlg" aria-labelledby="confirmTitle" style="width:min(420px, calc(100vw - 32px))">
+  <form method="dialog" class="modal-inner">
+    <div class="modal-head"><h3 id="confirmTitle"></h3></div>
+    <div class="modal-body"><p class="desc" id="confirmText"></p></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>取消</button><button type="submit" class="btn danger" id="confirmOk">确定</button></div>
+  </form>
+</dialog>
+
+<!-- 命令面板 -->
+<dialog class="modal palette" id="paletteDlg" aria-label="搜索">
+  <div class="modal-inner">
+    <div class="pal-input"><span data-icon="search"></span><input id="palInput" placeholder="搜索对话、消息，或输入命令…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palList"><span class="kbd">Esc</span></div>
+    <div class="pal-list" id="palList" role="listbox"></div>
+    <div class="pal-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> 选择</span><span><span class="kbd">Enter</span> 打开</span><span><span class="kbd">Esc</span> 关闭</span></div>
+  </div>
+</dialog>
+
+<!-- 图片查看 -->
+<dialog class="lightbox" id="lightbox" aria-label="查看图片">
+  <img id="lbImg" alt="">
+  <div class="lb-bar"><a class="btn" id="lbDownload" download><span data-icon="download"></span>下载</a><button class="btn" data-close><span data-icon="x"></span>关闭</button></div>
+</dialog>
+
+<!-- 代码查看 -->
+<dialog class="modal viewer" id="viewerDlg" aria-labelledby="viewerTitle">
+  <div class="modal-inner">
+    <div class="modal-head"><h3 id="viewerTitle"></h3><a class="btn" id="viewerGh" target="_blank" rel="noopener"><span data-icon="external"></span>GitHub</a><button class="btn" id="viewerDl"><span data-icon="download"></span>下载</button><button type="button" class="icon-btn" data-close aria-label="关闭" data-icon="x"></button></div>
+    <div class="viewer-body" id="viewerBody"></div>
+  </div>
+</dialog>
+
+<!-- 快捷键 -->
+<dialog class="modal" id="keysDlg" aria-labelledby="keysTitle" style="width:min(460px, calc(100vw - 32px))">
+  <div class="modal-inner">
+    <div class="modal-head"><h3 id="keysTitle">快捷键</h3><button type="button" class="icon-btn" data-close aria-label="关闭" data-icon="x"></button></div>
+    <div class="modal-body keys" id="keysBody"></div>
+    <div class="modal-foot"><button type="button" class="btn" data-close>知道了</button></div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<script src="features.js"></script>
+</body>
+</html>

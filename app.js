@@ -1239,6 +1239,7 @@ const mq = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
   const t = prefs.theme === "system" ? (mq.matches ? "dark" : "light") : prefs.theme;
   document.documentElement.dataset.theme = t;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.removeAttribute("media"); m.content = t === "dark" ? "#111113" : "#FAFAFA"; });
   const b = $("#themeBtn"); b.innerHTML = icon(prefs.theme === "system" ? "monitor" : prefs.theme === "dark" ? "moon" : "sun");
   b.title = `主题：${{ system: "跟随系统", light: "浅色", dark: "深色" }[prefs.theme]}（点击切换）`;
 }

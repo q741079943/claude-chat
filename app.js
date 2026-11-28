@@ -294,10 +294,14 @@ function threadInfo(t) {
   const last = msgs[msgs.length - 1];
   const pend = S.pending.filter(p => p.thread === t);
   const readId = local.read[t] || 0;
+  // 主会话回了 "stopped"，且之后用户没有新消息：不再算"处理中"，转圈停下
+  const st = S.stops?.get(t);
+  const stopped = st?.k === "stopped" && st.at >= (last?.created || "");
   return {
     id: t, meta: m, msgs, last, pend,
     lastAt: pend.length ? pend[pend.length - 1].createdAt : last ? last.created : (m.createdAt || "1970"),
-    waiting: (last && !last.bot && !pend.some(p => p.status === "error")) || pend.some(p => p.status === "sending"),
+    waiting: (!stopped && last && !last.bot && !pend.some(p => p.status === "error")) || pend.some(p => p.status === "sending"),
+    stopped,
     unread: msgs.filter(x => x.bot && x.id > readId).length,
     session: S.sessions.get(t) || null,
     starting: !!(m.solo && m.pr && !S.sessions.get(t)),
